@@ -10,6 +10,12 @@ const VERSION = 'sovereign-offline-v4';
 const PAGES_CACHE = VERSION + '-pages';
 const RUNTIME_CACHE = VERSION + '-runtime';
 
+/* โดเมนนี้เสิร์ฟใต้ path ของโปรเจกต์ (GitHub Pages → /sovereign-offgrid/)
+   path รากแบบ '/' จึง 404 ทั้งชุด · อ้างจาก scope จริงของ SW เองแทน
+   ที่ราก (localhost) BASE = '' → ทุก path กลับเป็น '/' เหมือนเดิม */
+const BASE = new URL(self.registration.scope).pathname.replace(/\/$/, '');
+const at = (p) => BASE + p;
+
 const PRECACHE = [
   '/', '/index.html',
   '/projects.html', '/demo.html', '/shop.html', '/guardmini.html', '/farm.html',
@@ -21,7 +27,7 @@ const PRECACHE = [
   '/assets/books/365428.jpg', '/assets/books/370262.jpg', '/assets/books/374776.jpg',
   '/assets/books/375078.jpg', '/assets/books/401289.jpg',
   '/evidence/evidence.json'
-];
+].map(at);
 
 function offlinePage() {
   return new Response(
@@ -67,8 +73,8 @@ async function navHandler(req) {
   const hit = await cache.match(req, { ignoreSearch: true });
   if (hit) return hit;
   const url = new URL(req.url);
-  if (url.pathname === '/' || url.pathname === '') {
-    const idx = await cache.match('/index.html', { ignoreSearch: true });
+  if (url.pathname === at('/') || url.pathname === '') {
+    const idx = await cache.match(at('/index.html'), { ignoreSearch: true });
     if (idx) return idx;
   }
   if (fresh && fresh.status !== 502) return fresh;   // 502 จาก gateway กลาง (ไม่ใช่เว็บจริง) = ถือว่าล้ม → หน้าออฟไลน์
@@ -110,7 +116,7 @@ self.addEventListener('fetch', function (event) {
     if (/^https:\/\/fonts\.(googleapis|gstatic)\.com/.test(req.url)) event.respondWith(cacheFirst(req));
     return;
   }
-  if (req.mode === 'navigate' || url.pathname === '/' || url.pathname.endsWith('.html')) {
+  if (req.mode === 'navigate' || url.pathname === at('/') || url.pathname.endsWith('.html')) {
     event.respondWith(navHandler(req));
     return;
   }

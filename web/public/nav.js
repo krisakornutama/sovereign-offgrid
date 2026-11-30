@@ -6,14 +6,19 @@
   'use strict';
   if (!('serviceWorker' in navigator)) return;
   if (location.protocol !== 'https:' && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') return;
+  /* โดเมนนี้เสิร์ฟได้สองแบบ: ราก (sovereignoriginshop.dpdns.org) และใต้ path ของโปรเจกต์
+     (krisakornutama.github.io/sovereign-offgrid/) — path รากแบบ '/sw.js' จึง 404 ในแบบหลัง
+     คำนวณ base จากตำแหน่งของ nav.js เอง: ที่ราก base = '/' → พฤติกรรมเดิมทุกอย่าง */
+  var script = document.currentScript;
+  var base = script && script.src ? new URL('.', script.src).pathname : '/';
   let link = document.querySelector('link[rel="manifest"]');
   if (!link) {
     link = document.createElement('link');
     link.rel = 'manifest';
-    link.href = '/manifest.webmanifest';
+    link.href = base + 'manifest.webmanifest';
     document.head.appendChild(link);
   }
-  try { navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(function () {}); } catch (e) {}
+  try { navigator.serviceWorker.register(base + 'sw.js', { scope: base }).catch(function () {}); } catch (e) {}
 })();
 
 (function () {
