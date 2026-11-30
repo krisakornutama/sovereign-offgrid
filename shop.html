@@ -316,7 +316,10 @@ footer{border-top:1px solid var(--line);text-align:center;padding:30px 24px 40px
          และเป็นจังหวะที่ผู้ใช้จริงลงมือทำเสมอ พอเจ้าของแก้ TLS ของ endpoint
          ย้าย `track('page_view','/shop')` กลับขึ้นมาเรียกตรง ๆ บรรทัดเดียวก็ใช้ได้ทันที
        · แจ้งซื้อ / กดเลือกแพ็ก = เป็นท่าทางของผู้ใช้อยู่แล้ว จึงยิงได้ตามปกติ */
-  var TRACK_URL = 'https://sovereignoriginshop.dpdns.org/api/track';
+  /* ปิดไว้โดยเจตนา (ตรวจ 1 ธ.ค. 2026): โดเมนนี้เสิร์ฟจาก GitHub Pages ซึ่งตอบ 405
+     ให้ POST ทุกครั้ง → beacon ทุกตัวจบที่ 405 ไม่มีข้อมูลถูกบันทึกเลย
+     เปิดใช้เมื่อมีปลายทางจริง (Worker/Function) แล้วใส่ URL ที่นี่ — โค้ดที่เหลือใช้ได้ทันที */
+  var TRACK_URL = '';
 
   function track(kind, page, detail, value) {
     if (!TRACK_URL || typeof navigator === 'undefined' || typeof navigator.sendBeacon !== 'function') return;
